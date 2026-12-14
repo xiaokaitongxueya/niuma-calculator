@@ -7,7 +7,7 @@
 <meta name="description" content="按月工资和作息估算日薪、今日已赚和下班倒计时，按出生年月和职工类别估算退休倒计时。设置只保存在当前浏览器。">
 <title>牛马计算器</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="land" aria-hidden="true"></canvas>
@@ -66,7 +66,8 @@
       <p id="retireWhen">根据出生年月和职工类别估算</p>
     </div>
     <div id="retireResult" hidden>
-      <span id="retireCount" class="number"></span><span id="retireUnit">天</span>
+      <div class="retireDays"><span id="retireCount" class="number"></span><span id="retireUnit">天</span></div>
+      <span id="retireYears" hidden></span>
     </div>
     <button type="button" class="pixel yellow" id="editRetire" aria-haspopup="dialog">填写出生年月</button>
   </section>
@@ -135,7 +136,7 @@
 <div id="toast" role="status" hidden></div>
 <script src="pixels.js?v=3"></script>
 <script src="land.js"></script>
-<script src="calculator.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="calculator.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

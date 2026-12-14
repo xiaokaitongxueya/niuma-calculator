@@ -33,6 +33,11 @@ let lastScene='';
 function setText(el,v){if(el.textContent!==v)el.textContent=v}
 function ageText(p){return p.years+'岁'+(p.months?p.months+'个月':'')}
 function monthText(p){return p.year+'年'+p.month+'月'}
+function remainingText(p){
+  if(!p.days)return '';
+  if(!p.remainingYears)return '不足 1 年';
+  return p.remainingYears+' 年'+(p.remainingDays?' '+p.remainingDays+' 天':'');
+}
 function drawRetirement(now){
   const p=payroll.retirement(profile,now);
   $('pension').classList.toggle('active',!!p);
@@ -43,6 +48,8 @@ function drawRetirement(now){
   setText($('retireHeading'),p&&p.days===0?'已到退休月份':'退休倒计时');
   if(!p)return;
   pixelDigits($('retireCount'),bare(p.days));
+  setText($('retireYears'),remainingText(p));
+  $('retireYears').hidden=!p.days;
   $('retireResult').title='倒计时计算至'+monthText(p)+'1日';
 }
 function update(){
@@ -161,7 +168,7 @@ function previewRetirement(){
   $('retireError').hidden=true;
   const p=payroll.retirement(readProfile());
   setText($('retireEstimate'),p?
-    '预计退休时间为 '+monthText(p)+'，届时 '+ageText(p)+'。'+(p.days?'距退休月还有 '+bare(p.days)+' 天。':'已到预计退休月份。')
+    '预计退休时间为 '+monthText(p)+'，届时 '+ageText(p)+'。'+(p.days?'距退休月还有 '+bare(p.days)+' 天（'+remainingText(p)+'）。':'已到预计退休月份。')
     :'填写后自动计算退休年月和退休年龄。');
 }
 $('retireForm').onchange=previewRetirement;

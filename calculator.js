@@ -47,8 +47,14 @@ const payroll=(()=>{
     const y=Math.floor(target/12), m=target%12;
     // Convert local calendar dates to day indices so DST never adds a day.
     const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-    const days=Math.max(0,(Date.UTC(y,m,1)-today)/86400000);
-    return {year:y,month:m+1,years:Math.floor(age/12),months:age%12,days};
+    const end=Date.UTC(y,m,1);
+    const days=Math.max(0,(end-today)/86400000);
+    // Count whole calendar years first, then days since the last anniversary.
+    const anniversary=year=>Date.UTC(year,now.getMonth(),now.getDate());
+    const lastYear=anniversary(y)>end?y-1:y;
+    const remainingYears=Math.max(0,lastYear-now.getFullYear());
+    const remainingDays=remainingYears?(end-anniversary(lastYear))/86400000:days;
+    return {year:y,month:m+1,years:Math.floor(age/12),months:age%12,days,remainingYears,remainingDays};
   }
   return {validate,calculate,formatClock,month,retirement};
 })();

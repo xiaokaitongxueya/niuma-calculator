@@ -197,7 +197,9 @@ legend{margin-bottom:9px}
 .retireTitle{margin-right:auto}
 .retireTitle h2{font-size:clamp(1rem,2.28cqw,1.32rem);color:var(--gray)}
 #retireWhen{font-weight:550;font-size:clamp(.9rem,1.94cqw,1.08rem);margin-top:.46em;line-height:1.45}
-#retireResult{display:flex;gap:1cqw;align-items:baseline;font-size:clamp(1rem,2.5cqw,1.5rem);font-weight:750}
+#retireResult{display:grid;justify-items:end;gap:.3em;font-size:clamp(1rem,2.5cqw,1.5rem);font-weight:750;white-space:nowrap}
+.retireDays{display:flex;gap:1cqw;align-items:baseline}
+#retireYears{font-size:clamp(.875rem,2.05cqw,1.125rem);line-height:1.35;color:#116550}
 #retireCount{width:auto;height:4.4cqw}
 #editRetire{min-height:44px;font-size:1rem;padding-inline:1.15em}
 #retireForm{font-weight:650}

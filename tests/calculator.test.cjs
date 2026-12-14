@@ -78,6 +78,22 @@ test('逐项核对三张延迟退休对照表的 408 个出生月份', () => {
   assert.equal(cases.size, 408);
 });
 
+test('退休倒计时按日历拆分整年和余天，保留总天数', () => {
+  // 1985 年 3 月出生，原退休年龄 50 岁，目标日为 2040 年 3 月 1 日。
+  const countdown = (year, month, day) => {
+    const p = estimate(1985, 3, 50, new Date(year, month - 1, day, 23, 59));
+    return [p.remainingYears, p.remainingDays, p.days];
+  };
+  assert.deepEqual(countdown(2038, 2, 28), [2, 2, 732]);
+  assert.deepEqual(countdown(2039, 3, 1), [1, 0, 366]);
+  assert.deepEqual(countdown(2039, 3, 2), [0, 365, 365]);
+  assert.deepEqual(countdown(2040, 2, 29), [0, 1, 1]);
+  assert.deepEqual(countdown(2040, 3, 1), [0, 0, 0]);
+  assert.deepEqual(countdown(2041, 3, 1), [0, 0, 0]);
+  const p = estimate(1990, 5, 60);
+  assert.deepEqual([p.remainingYears, p.remainingDays], [26, 138]);
+});
+
 test('退休年龄上限、闰日、跨月和无效输入', () => {
   for (const [base, years] of [[60, 63], [55, 58], [50, 55]]) {
     assert.equal(estimate(1990, 5, base).years, years);
