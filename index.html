@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#93d8ff">
+<meta name="description" content="按月工资和作息估算日薪、今日已赚和下班倒计时，按出生年月和职工类别估算退休倒计时。设置只保存在当前浏览器。">
+<title>牛马计算器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="land" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="brand"><canvas id="cow" width="43" height="36" aria-hidden="true"></canvas><h1><span class="sr">牛马计算器</span><canvas id="wordmark" width="151" height="28" aria-hidden="true"></canvas></h1></div>
+    <time id="date"></time>
+    <button class="pixel yellow" id="settings"><canvas id="gear" width="16" height="16" aria-hidden="true"></canvas>工资设置</button>
+  </header>
+  <section class="panel hero" aria-labelledby="earnedTitle">
+    <div class="overview">
+      <div class="earnings">
+        <div class="label">
+          <canvas id="coin" width="18" height="18" aria-hidden="true"></canvas>
+          <h2 id="earnedTitle">今日已赚</h2>
+          <button id="privacy" type="button" class="plain icon" aria-label="隐藏金额" title="隐藏金额" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q6 5 12 5Q18 5 22 12Q18 19 12 19Q6 19 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path id="slash" d="M3 3L21 21"/></svg>
+          </button>
+        </div>
+        <div id="earned" class="number"></div>
+        <div class="summary"><span id="sample">示例</span><span id="salaryText"></span><span class="divide"></span><span id="weekText"></span></div>
+      </div>
+      <div id="art" aria-hidden="true">
+        <canvas id="scene" width="130" height="80"></canvas>
+      </div>
+    </div>
+    <div class="workbar">
+      <div id="progress" role="progressbar" aria-label="工作进度" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+      <div class="timeline">
+        <span id="startText"></span>
+        <strong id="progressText"><i></i><span id="status"></span><span id="percent"></span></strong>
+        <span id="endText"></span>
+      </div>
+    </div>
+  </section>
+  <div class="stats">
+    <section class="panel tile">
+      <canvas id="clock" width="40" height="40" aria-hidden="true"></canvas>
+      <div>
+        <h2 id="countTitle">距离下班</h2>
+        <div id="countdown" class="number" role="timer"></div>
+      </div>
+    </section>
+    <section class="panel tile">
+      <canvas id="bag" width="40" height="40" aria-hidden="true"></canvas>
+      <div>
+        <h2>日薪<button class="plain icon" id="how" aria-label="查看日薪计算说明" title="查看日薪计算说明"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3 3 0 1 1 4.8 2.4Q12 12.6 12 14M12 17h.01"/></svg></button></h2>
+        <div id="daily" class="number"></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel pension" id="pension" aria-labelledby="retireHeading">
+    <canvas id="island" width="50" height="40" aria-hidden="true"></canvas>
+    <div class="retireTitle">
+      <h2 id="retireHeading">退休倒计时</h2>
+      <p id="retireWhen">根据出生年月和职工类别估算</p>
+    </div>
+    <div id="retireResult" hidden>
+      <span id="retireCount" class="number"></span><span id="retireUnit">天</span>
+    </div>
+    <button type="button" class="pixel yellow" id="editRetire" aria-haspopup="dialog">填写出生年月</button>
+  </section>
+</main>
+<dialog id="retireDialog" class="panel" aria-labelledby="retireDialogTitle">
+  <form id="retireForm" novalidate>
+    <div class="dialoghead"><h2 id="retireDialogTitle">退休倒计时</h2><button class="plain close" type="button" aria-label="关闭" data-dismiss>×</button></div>
+    <fieldset>
+      <legend>出生年月</legend>
+      <div class="pair">
+        <select id="birthYear" aria-label="出生年份" required autofocus><option value="">选择年份</option></select>
+        <select id="birthMonth" aria-label="出生月份" required><option value="">选择月份</option></select>
+      </div>
+    </fieldset>
+    <label for="category">职工类别</label>
+    <select id="category" required>
+      <option value="">请选择适用的类别</option>
+      <option value="60">男职工（原法定退休年龄 60 岁）</option>
+      <option value="50">女职工（原法定退休年龄 50 岁）</option>
+      <option value="55">女职工（原法定退休年龄 55 岁）</option>
+    </select>
+    <div id="retireEstimate" aria-live="polite"></div>
+    <p class="policy">按中国大陆<a href="https://www.guide.gov.cn/zwgk/fdzdgknr/flfg/gjfg/content_400014140" target="_blank" rel="noopener noreferrer">渐进式延迟退休对照表</a>估算，倒计时算到预计退休当月 1 日。不含弹性退休及特殊工种等情形。</p>
+    <p id="retireError" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="pixel cancel" data-dismiss>取消</button>
+      <button type="submit" class="pixel yellow">保存设置</button>
+    </div>
+    <p class="note">仅保存在当前浏览器<button type="button" id="clearRetire" hidden>清除退休设置</button></p>
+  </form>
+</dialog>
+<dialog id="config" class="panel" aria-labelledby="formTitle">
+  <form id="payForm" novalidate>
+    <div class="dialoghead"><h2 id="formTitle">工资设置</h2><button class="plain close" type="button" aria-label="关闭" data-dismiss>×</button></div>
+    <label for="salary">月工资</label>
+    <div class="salaryBox"><span>¥</span><input type="text" id="salary" name="salary" placeholder="请输入月工资" autocomplete="off" maxlength="14" inputmode="decimal" required autofocus><span>元</span></div>
+    <fieldset>
+      <legend>休息制度</legend>
+      <div class="pair">
+        <label class="choice"><input type="radio" name="mode" value="1"><span>单休</span></label>
+        <label class="choice"><input type="radio" name="mode" value="2"><span>双休</span></label>
+      </div>
+      <div id="offdays">
+        <span id="offLabel"></span>
+        <div class="days" role="group" aria-labelledby="offLabel"></div>
+      </div>
+    </fieldset>
+    <div class="pair">
+      <label>上班时间<input type="time" name="start" id="start" required></label>
+      <label>下班时间<input type="time" name="end" id="end" required></label>
+    </div>
+    <p id="estimate" aria-live="polite"></p>
+    <p id="error" role="alert" hidden></p>
+    <div class="actions"><button class="pixel cancel" type="button" data-dismiss>取消</button><button type="submit" class="pixel yellow">保存设置</button></div>
+    <p class="note" id="storageNote">工资和作息只保存在当前浏览器</p>
+  </form>
+</dialog>
+<dialog id="details" class="panel" aria-labelledby="detailsTitle">
+  <div class="dialoghead"><h2 id="detailsTitle">计算说明</h2><button class="plain close" type="button" aria-label="关闭" data-dismiss>×</button></div>
+  <p id="formula"></p>
+  <p>日薪按月工资除以当月排班天数估算。排班只扣除每周休息日，不另计节假日和调休。</p>
+  <p>今日已赚按日薪乘以班次进度计算，上下班之间连续计时，包含午休。下班后封顶为当班日薪。</p>
+  <p>时间以设备本地时间为准。跨午夜的班次按上班日期计算。</p>
+  <button class="pixel yellow" type="button" data-dismiss>知道了</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="pixels.js?v=2"></script>
+<script src="land.js"></script>
+<script src="calculator.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
